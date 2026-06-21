@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TomaTora — Game Design Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #EEE4CE;
+    --parchment-raised: #E6D9BC;
+    --parchment-deep: #DECDA8;
+    --ink: #2C2419;
+    --ink-soft: #5C5040;
+    --ink-faint: #877A63;
+    --rule: #CBB78E;
+    --rule-soft: #DBCBA6;
+    --winter: #3C6385;
+    --summer: #BE8420;
+    --autumn: #AE4F27;
+    --spring: #5C8842;
+    --blossom: #C0708F;
+    --seal-bg: #F4ECD8;
+    --shadow: rgba(60, 46, 22, 0.13);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Spectral', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  html[data-theme="dark"] {
+    --parchment: #18140E;
+    --parchment-raised: #221C14;
+    --parchment-deep: #2A2218;
+    --ink: #ECE0C5;
+    --ink-soft: #BCAE8E;
+    --ink-faint: #897C63;
+    --rule: #4A3E2B;
+    --rule-soft: #382E20;
+    --winter: #7BA6CB;
+    --summer: #E0AE4D;
+    --autumn: #DC7B4E;
+    --spring: #8FBE6E;
+    --blossom: #D693AE;
+    --seal-bg: #241D14;
+    --shadow: rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+  .page { max-width: 880px; margin: 0 auto; padding: 4.5rem 1.75rem 6rem; }
+
+  /* ---- type ---- */
+  .eyebrow {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 0.82rem; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 0.6rem;
+  }
+  h1 {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(3rem, 8.5vw, 5rem); line-height: 0.98;
+    letter-spacing: -0.01em; margin: 0 0 1rem;
+  }
+  h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(1.85rem, 4vw, 2.4rem); line-height: 1.06; margin: 0;
+  }
+  h3 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 1.42rem; margin: 0 0 0.2rem; color: var(--ink);
+  }
+  h4 {
+    font-family: var(--font-mono); font-weight: 500;
+    font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 1.6rem 0 0.5rem;
+  }
+  p { margin: 0 0 1.1rem; max-width: 66ch; }
+  .lead {
+    font-size: 1.3rem; line-height: 1.5; color: var(--ink-soft);
+    font-style: italic; max-width: 42ch;
+  }
+  strong { font-weight: 600; color: var(--ink); }
+  em { color: var(--ink-soft); }
+  a { color: var(--autumn); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--font-mono); font-size: 0.8em;
+    background: var(--parchment-deep); border: 1px solid var(--rule-soft);
+    border-radius: 3px; padding: 0.08em 0.4em; color: var(--ink-soft);
+  }
+  ul.clean { list-style: none; margin: 0 0 1.1rem; padding: 0; max-width: 66ch; }
+  ul.clean li { position: relative; padding-left: 1.4rem; margin: 0.55rem 0; }
+  ul.clean li::before {
+    content: "✦"; position: absolute; left: 0; top: 0.1rem;
+    color: var(--ink-faint); font-size: 0.7rem;
+  }
+
+  /* ---- section scaffolding ---- */
+  .section { margin-top: 4.25rem; scroll-margin-top: 2rem; }
+  .section-mark {
+    display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1.3rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.7rem;
+  }
+  .section-mark .num {
+    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    color: var(--autumn); letter-spacing: 0.1em; white-space: nowrap;
+  }
+  .section-mark h2 { flex: 1; }
+
+  /* ---- status tags ---- */
+  .tag {
+    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em;
+    text-transform: uppercase; border-radius: 3px; padding: 0.18em 0.5em;
+    border: 1px solid currentColor; white-space: nowrap; align-self: center;
+  }
+  .tag.locked   { color: var(--winter); }
+  .tag.design   { color: var(--spring); }
+  .tag.open     { color: var(--autumn); }
+  .tag.deferred { color: var(--ink-faint); }
+  .tag.todo     { color: var(--blossom); }
+  .taglegend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 1.5rem 0 0; }
+  .taglegend span { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--ink-soft); }
+
+  /* ---- header / compass ---- */
+  .masthead { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
+  .compass { width: 190px; height: 190px; flex-shrink: 0; }
+  .compass .ring { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .compass .ring-inner { stroke: var(--rule-soft); }
+  .compass .star { fill: var(--ink); opacity: 0.9; }
+  .compass .star-2 { fill: var(--ink-faint); opacity: 0.55; }
+  .compass .seal-ring { fill: var(--seal-bg); stroke-width: 1.4; }
+  .compass .tick { stroke: var(--ink-faint); stroke-width: 1; }
+  .compass .dir {
+    font-family: var(--font-display); font-weight: 600; font-size: 11px;
+    fill: var(--ink-faint); letter-spacing: 0.12em;
+  }
+  .emblem { stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- table of contents ---- */
+  .toc {
+    margin-top: 2.5rem; background: var(--parchment-raised);
+    border: 1px solid var(--rule); border-radius: 6px; padding: 1.5rem 1.75rem;
+  }
+  .toc .toc-head {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.9rem;
+  }
+  .toc ol {
+    columns: 2; column-gap: 2.5rem; margin: 0; padding: 0; list-style: none;
+    counter-reset: toc;
+  }
+  .toc li { counter-increment: toc; break-inside: avoid; margin: 0.3rem 0; font-size: 0.96rem; }
+  .toc li a { color: var(--ink-soft); display: flex; gap: 0.7rem; }
+  .toc li a:hover { color: var(--autumn); text-decoration: none; }
+  .toc li a::before {
+    content: counter(toc); font-family: var(--font-mono); font-size: 0.74rem;
+    color: var(--ink-faint); width: 1.4em; text-align: right; flex-shrink: 0;
+  }
+
+  /* ---- callout / substrate ---- */
+  .note {
+    background: var(--parchment-raised); border: 1px solid var(--rule);
+    border-left: 3px solid var(--autumn); border-radius: 0 6px 6px 0;
+    padding: 1.3rem 1.6rem; margin: 1.5rem 0;
+  }
+  .note.win { border-left-color: var(--winter); }
+  .note.spr { border-left-color: var(--spring); }
+  .note h4 { margin-top: 0; }
+  .note p { font-size: 0.97rem; color: var(--ink-soft); margin-bottom: 0; }
+  .note p + p { margin-top: 0.7rem; }
+
+  .thesis {
+    font-family: var(--font-display); font-style: italic; font-weight: 500;
+    font-size: 1.55rem; line-height: 1.4; color: var(--ink-soft);
+    border-left: 2px solid var(--autumn); padding-left: 1.3rem; margin: 1.6rem 0; max-width: 50ch;
+  }
+
+  /* ---- character frames ---- */
+  .frames { display: flex; flex-direction: column; gap: 1.4rem; margin-top: 1.6rem; }
+  .frame {
+    --accent: var(--ink); background: var(--parchment-raised);
+    border: 1px solid var(--rule); border-top: 3px solid var(--accent);
+    border-radius: 6px; padding: 1.5rem 1.7rem 1.6rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .frame:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow); }
+  .frame.boreas   { --accent: var(--winter); }
+  .frame.notus    { --accent: var(--summer); }
+  .frame.eurus    { --accent: var(--autumn); }
+  .frame.zephyrus { --accent: var(--spring); }
+  .frame-head { display: flex; align-items: center; gap: 1rem; }
+  .seal {
+    width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%;
+    background: var(--seal-bg); border: 1.5px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .seal svg { stroke: var(--accent); }
+  .frame-title { flex: 1; }
+  .frame-title h3 { color: var(--accent); }
+  .frame-meta {
+    font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.04em;
+    color: var(--ink-faint); text-transform: uppercase;
+  }
+  .frame-tag {
+    font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 3px; padding: 0.25em 0.6em; align-self: flex-start; white-space: nowrap; opacity: 0.85;
+  }
+  .frame p { font-size: 0.97rem; color: var(--ink-soft); margin: 0.9rem 0 0; }
+  .frame .bio { font-size: 0.96rem; line-height: 1.66; }
+  .frame .quirk {
+    font-style: italic; font-size: 0.9rem; color: var(--ink-soft);
+    background: var(--parchment-deep); border-left: 2px solid var(--accent);
+    border-radius: 0 5px 5px 0; padding: 0.6rem 0.9rem; margin: 1rem 0 0;
+  }
+  .frame .quirk b { font-style: normal; color: var(--accent); }
+  .frame .clabel {
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--accent); margin: 1.3rem 0 0.6rem; display: flex; align-items: center; gap: 0.7rem;
+  }
+  .frame .clabel::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  .frame .founds { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .frame .founds .chip b { color: var(--accent); font-weight: 600; letter-spacing: 0.04em; margin-right: 0.4em; }
+  .frame .io { display: grid; grid-template-columns: 92px 1fr; gap: 0.3rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--rule-soft); }
+  .frame .io:first-of-type { border-top: none; }
+  .frame .io-l { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); padding-top: 0.2rem; }
+  .frame .io-d { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.55; }
+  .frame .io-d strong { color: var(--ink); }
+  .frame .identity {
+    font-size: 0.92rem; color: var(--ink-soft); line-height: 1.6;
+    background: var(--parchment-deep); border-radius: 6px; padding: 0.8rem 1rem; margin: 1.1rem 0 0;
+  }
+  .frame .identity strong { color: var(--accent); }
+  .frame .mem { font-size: 0.84rem; color: var(--ink-faint); margin: 0.8rem 0 0; }
+  .frame .mem b { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-right: 0.5em; }
+
+  /* ---- tables ---- */
+  .tbl-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  table.codex {
+    width: 100%; border-collapse: collapse; font-size: 0.9rem;
+    background: var(--parchment-raised); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden;
+  }
+  table.codex th, table.codex td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--rule-soft); }
+  table.codex thead th {
+    font-family: var(--font-display); font-weight: 600; font-size: 0.95rem;
+    background: var(--parchment-deep); color: var(--ink); border-bottom: 1px solid var(--rule);
+  }
+  table.codex tbody tr:last-child td { border-bottom: none; }
+  table.codex td.k, table.codex th.k { font-family: var(--font-mono); font-size: 0.78rem; }
+  table.codex td.n { text-align: center; font-family: var(--font-mono); font-size: 0.82rem; }
+  table.codex th.boreas   { color: var(--winter); }
+  table.codex th.notus    { color: var(--summer); }
+  table.codex th.eurus    { color: var(--autumn); }
+  table.codex th.zephyrus { color: var(--spring); }
+  table.codex tbody tr:hover { background: var(--parchment-deep); }
+
+  /* ---- formula tablet ---- */
+  .formula {
+    font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.85;
+    background: var(--parchment-deep); border: 1px solid var(--rule);
+    border-radius: 6px; padding: 1.3rem 1.5rem; margin: 1.5rem 0;
+    overflow-x: auto; color: var(--ink); position: relative;
+  }
+  .formula::before {
+    content: "ﬂ"; position: absolute; top: 0.5rem; right: 0.9rem;
+    font-family: var(--font-display); font-size: 1.3rem; color: var(--rule); opacity: 0.6;
+  }
+  .formula .c { color: var(--ink-faint); }
+  .formula .op { color: var(--autumn); }
+
+  /* ---- chip rows ---- */
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1rem 0 1.3rem; }
+  .chip {
+    font-family: var(--font-mono); font-size: 0.68rem; background: var(--parchment-deep);
+    border: 1px solid var(--rule-soft); border-radius: 3px; padding: 0.28em 0.6em; color: var(--ink-soft);
+  }
+
+  /* ---- inscription composition charts ---- */
+  .compose-label { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-faint); margin: 1.9rem 0 0.9rem; display: flex; align-items: center; gap: 0.7rem; }
+  .compose-label::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  .compose-wrap { display: flex; flex-direction: column; gap: 1.3rem; margin: 0 0 1.6rem; }
+  .cmp { --accent: var(--ink); background: var(--parchment-raised); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 6px; padding: 1.25rem 1.4rem 1.35rem; }
+  .cmp.boreas { --accent: var(--winter); }
+  .cmp.notus { --accent: var(--summer); }
+  .cmp.eurus { --accent: var(--autumn); }
+  .cmp.zephyrus { --accent: var(--spring); }
+  .cmp-head { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+  .cmp-head .seal { width: 42px; height: 42px; }
+  .cmp-title { display: flex; flex-direction: column; }
+  .cmp-title h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; color: var(--accent); margin: 0; line-height: 1.05; }
+  .cmp-meta { font-family: var(--font-display); font-size: 0.78rem; letter-spacing: 0.05em; color: var(--ink-faint); text-transform: uppercase; }
+  .cmp-form { margin-left: auto; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.25em 0.55em; opacity: 0.85; white-space: nowrap; }
+  .cmp-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .cmp-rl { font-family: var(--font-mono); font-size: 0.57rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-faint); width: 50px; flex-shrink: 0; }
+  .cmp-word { display: inline-flex; align-items: center; gap: 0.42rem; background: var(--parchment-deep); border: 1px solid var(--rule-soft); border-radius: 4px; padding: 0.26rem 0.5rem; }
+  .cmp-word .syl { font-family: var(--font-mono); font-size: 0.56rem; min-width: 15px; height: 15px; padding: 0 2px; border-radius: 8px; background: var(--accent); color: var(--seal-bg); display: inline-flex; align-items: center; justify-content: center; opacity: 0.9; }
+  .cmp-word .w { font-family: var(--font-display); font-weight: 600; font-size: 0.92rem; color: var(--ink); }
+  .cmp-word .s { font-family: var(--font-mono); font-size: 0.59rem; color: var(--ink-soft); }
+  .cmp-word.cut { border-color: var(--accent); }
+  .cmp-word.cut .w { color: var(--accent); }
+  .cmp-empty { display: inline-flex; align-items: center; border: 1px dashed var(--ink-faint); border-radius: 4px; padding: 0.26rem 0.6rem; font-family: var(--font-mono); font-size: 0.59rem; color: var(--ink-faint); }
+  .cmp-tag { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--accent); color: var(--accent); border-radius: 3px; padding: 0.16em 0.45em; }
+  .cmp-tag.bind { border-color: var(--autumn); color: var(--autumn); }
+  .cmp-vow { font-family: var(--font-display); font-style: italic; font-size: 1rem; color: var(--ink); }
+  .cmp-meter { flex: 1; min-width: 78px; height: 7px; background: var(--parchment-deep); border: 1px solid var(--rule-soft); border-radius: 4px; overflow: hidden; }
+  .cmp-meter span { display: block; height: 100%; background: var(--accent); opacity: 0.6; }
+  .cmp-note { font-family: var(--font-mono); font-size: 0.59rem; color: var(--ink-faint); }
+  .cmp-cap { display: flex; align-items: center; gap: 0.45rem; background: var(--parchment-deep); border: 1px solid var(--accent); border-radius: 5px; padding: 0.5rem 0.7rem; margin-top: 0.35rem; font-size: 0.8rem; color: var(--accent); }
+  .cmp-cap .dot { font-size: 0.7rem; }
+  .cmp-fold { border-top: 1px solid var(--rule-soft); margin-top: 0.9rem; padding-top: 0.7rem; }
+  .cmp-fold .lbl { font-family: var(--font-mono); font-size: 0.57rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.45rem; }
+  .cmp-fold .row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .cmp-stat { font-family: var(--font-mono); font-size: 0.63rem; background: var(--parchment-deep); border: 1px solid var(--rule-soft); border-radius: 3px; padding: 0.24em 0.55em; color: var(--ink-soft); }
+  .cmp-stat.neg { color: var(--autumn); border-color: var(--autumn); }
+  .cmp-passage { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; border: 1px solid var(--rule-soft); border-radius: 5px; padding: 0.65rem; background: var(--parchment); margin-bottom: 0.1rem; }
+
+  /* ---- two-phase / progression ---- */
+  .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1.6rem 0; }
+  .phase { background: var(--parchment-raised); border: 1px solid var(--rule); border-radius: 6px; padding: 1.3rem 1.5rem; }
+  .phase .ph-eyebrow {
+    font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0 0 0.4rem;
+  }
+  .phase h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+  .phase.breadth h3 { color: var(--spring); }
+  .phase.depth h3 { color: var(--winter); }
+  .phase p { font-size: 0.9rem; margin: 0; color: var(--ink-soft); }
+  .pathline {
+    font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-soft);
+    background: var(--parchment-deep); border: 1px solid var(--rule-soft);
+    border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1.3rem 0; line-height: 1.9;
+  }
+  .pathline .season { color: var(--ink); font-weight: 600; }
+  .pathline .beyond { color: var(--autumn); }
+
+  /* ---- glossary ---- */
+  .gloss { margin-top: 1.4rem; border-top: 1px solid var(--rule); }
+  .gloss-row { display: grid; grid-template-columns: 170px 1fr; gap: 1.4rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule-soft); }
+  .gloss-term { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; color: var(--ink); }
+  .gloss-term .prov { display: block; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; color: var(--autumn); text-transform: uppercase; margin-top: 0.15rem; }
+  .gloss-def { font-size: 0.94rem; color: var(--ink-soft); }
+
+  /* ---- marginalia (open questions) ---- */
+  .marginalia {
+    margin: 1.4rem 0; background: repeating-linear-gradient(0deg, transparent, transparent 31px, var(--rule-soft) 31px, var(--rule-soft) 32px);
+    border: 1px solid var(--rule); border-left: 4px solid var(--autumn); border-radius: 0 6px 6px 0; padding: 1.3rem 1.6rem 0.9rem;
+  }
+  .marginalia ul { margin: 0; padding: 0; list-style: none; }
+  .marginalia li { font-size: 0.92rem; color: var(--ink-soft); line-height: 2; padding-left: 0.2rem; }
+  .marginalia li .lbl { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em; }
+
+  /* ---- ledger (build state) ---- */
+  .ledger { margin: 1.4rem 0; display: flex; flex-direction: column; gap: 0.6rem; }
+  .ledger-row {
+    display: grid; grid-template-columns: 130px 1fr; gap: 1rem; align-items: start;
+    background: var(--parchment-raised); border: 1px solid var(--rule); border-radius: 6px; padding: 0.9rem 1.2rem;
+  }
+  .ledger-row .stage { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--autumn); padding-top: 0.15rem; }
+  .ledger-row p { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+  /* ---- theme toggle ---- */
+  .toggle {
+    position: fixed; top: 1.25rem; right: 1.25rem; z-index: 10;
+    background: var(--parchment-raised); border: 1px solid var(--rule); border-radius: 999px;
+    padding: 0.5rem 0.9rem; cursor: pointer; font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.06em; color: var(--ink-soft); text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.45rem; transition: background 0.3s ease;
+  }
+  .toggle:hover { background: var(--parchment-deep); }
+  .toggle:focus-visible { outline: 2px solid var(--autumn); outline-offset: 2px; }
+
+  .colophon { margin-top: 4rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.04em; }
+
+  @media (max-width: 680px) {
+    .masthead { grid-template-columns: 1fr; }
+    .compass { order: -1; margin-bottom: 0.5rem; }
+    .toc ol { columns: 1; }
+    .phases { grid-template-columns: 1fr; }
+    .gloss-row, .ledger-row { grid-template-columns: 1fr; gap: 0.3rem; }
+    body { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<button class="toggle" id="themeToggle" aria-label="Toggle light and dark mode">
+  <span id="themeIcon">☾</span><span id="themeLabel">Night</span>
+</button>
+
+<main class="page">
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">TomaTora · Living Design Codex</p>
+      <h1>Game Design<br>Document</h1>
+      <p class="lead">Four winds, four roles, one machine — a turn-based RPG composed line by line.</p>
+    </div>
+    <svg class="compass" viewBox="0 0 200 200" role="img" aria-label="Compass rose: Boreas north, Eurus east, Notus south, Zephyrus west">
+      <circle class="ring" cx="100" cy="100" r="92"/>
+      <circle class="ring ring-inner" cx="100" cy="100" r="60"/>
+      <polygon class="star" points="100,52 106,100 100,148 94,100"/>
+      <polygon class="star" points="52,100 100,94 148,100 100,106"/>
+      <polygon class="star-2" points="100,66 103,100 100,134 97,100"/>
+      <polygon class="star-2" points="66,100 100,97 134,100 100,103"/>
+      <line class="tick" x1="100" y1="8" x2="100" y2="18"/>
+      <line class="tick" x1="100" y1="182" x2="100" y2="192"/>
+      <line class="tick" x1="8" y1="100" x2="18" y2="100"/>
+      <line class="tick" x1="182" y1="100" x2="192" y2="100"/>
+      <text class="dir" x="100" y="30" text-anchor="middle">N</text>
+      <text class="dir" x="100" y="178" text-anchor="middle">S</text>
+      <text class="dir" x="176" y="104" text-anchor="middle">E</text>
+      <text class="dir" x="24" y="104" text-anchor="middle">W</text>
+      <g transform="translate(100,100)">
+        <g transform="translate(0,-46)"><circle class="seal-ring" r="15" style="stroke:var(--winter)"/>
+          <g class="emblem" style="stroke:var(--winter)">
+            <line x1="0" y1="-8" x2="0" y2="8"/><line x1="-7" y1="-4" x2="7" y2="4"/><line x1="-7" y1="4" x2="7" y2="-4"/>
+            <line x1="0" y1="-8" x2="-2.5" y2="-5.5"/><line x1="0" y1="-8" x2="2.5" y2="-5.5"/>
+          </g></g>
+        <g transform="translate(46,0)"><circle class="seal-ring" r="15" style="stroke:var(--autumn)"/>
+          <g class="emblem" style="stroke:var(--autumn)"><path d="M-6,6 Q0,-9 7,-6 Q4,7 -6,6 Z"/><line x1="-6" y1="6" x2="4" y2="-3"/></g></g>
+        <g transform="translate(0,46)"><circle class="seal-ring" r="15" style="stroke:var(--summer)"/>
+          <g class="emblem" style="stroke:var(--summer)"><circle cx="0" cy="0" r="4"/>
+            <line x1="0" y1="-8" x2="0" y2="-6"/><line x1="0" y1="8" x2="0" y2="6"/><line x1="-8" y1="0" x2="-6" y2="0"/><line x1="8" y1="0" x2="6" y2="0"/>
+            <line x1="-5.5" y1="-5.5" x2="-4" y2="-4"/><line x1="5.5" y1="5.5" x2="4" y2="4"/><line x1="-5.5" y1="5.5" x2="-4" y2="4"/><line x1="5.5" y1="-5.5" x2="4" y2="-4"/>
+          </g></g>
+        <g transform="translate(-46,0)"><circle class="seal-ring" r="15" style="stroke:var(--spring)"/>
+          <g class="emblem" style="stroke:var(--spring)">
+            <circle cx="0" cy="-5" r="2.6"/><circle cx="5" cy="-1.5" r="2.6"/><circle cx="3" cy="4.5" r="2.6"/><circle cx="-3" cy="4.5" r="2.6"/><circle cx="-5" cy="-1.5" r="2.6"/>
+          </g></g>
+      </g>
+    </svg>
+  </header>
+
+  <div class="taglegend">
+    <span><span class="tag locked">Locked</span> decided, stable</span>
+    <span><span class="tag design">Design</span> agreed, not yet built</span>
+    <span><span class="tag open">Open</span> value still to settle</span>
+  </div>
+
+  <!-- ============ TOC ============ -->
+  <nav class="toc">
+    <div class="toc-head">Contents</div>
+    <ol>
+      <li><a href="#vision">Vision &amp; Pillars</a></li>
+      <li><a href="#loop">The Combat Loop</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#stats">Stats &amp; Tiers</a></li>
+      <li><a href="#damage">Damage &amp; Mitigation</a></li>
+      <li><a href="#party">The Party</a></li>
+      <li><a href="#memory">Memory &amp; Memorize</a></li>
+      <li><a href="#status">Status Effects</a></li>
+      <li><a href="#enemies">Enemies &amp; Parts</a></li>
+      <li><a href="#encounters">Encounter Design</a></li>
+      <li><a href="#inscriptions">Inscriptions</a></li>
+      <li><a href="#progression">Progression</a></li>
+      <li><a href="#forward">Forward-Looking Systems</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#open">Open Questions</a></li>
+      <li><a href="#build">Build State</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 VISION & PILLARS -->
+  <section class="section" id="vision">
+    <div class="section-mark"><span class="num">§ 1</span><h2>Vision &amp; Pillars</h2></div>
+    <p>TomaTora is a turn-based RPG built in Unreal Engine 5. Combat is individual-initiative — each combatant acts on its own turn in Speed order — and its signature is that every ability is assembled from <strong>three sequential inputs</strong> that, together, compose a short piece of structured text unique to each character: an oath, prose, a haiku, or a song. Casting is also composing.</p>
+    <p class="thesis">Depth over width — each character does one thing, but the <em>how</em> is a deep decision space, and because no one is self-sufficient, the party plays like a machine rather than four soloists.</p>
+    <p>Five pillars anchor the design.</p>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Compositional Combat</div><div class="gloss-def">Every action is assembled from three sequential inputs rather than picked from a fixed list. Depth comes from combination.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Language as Mechanic</div><div class="gloss-def">The three inputs form structured text — verse, prose, oath, or song — distinct to each class. The fiction and the mechanics are the same gesture.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Role Purity <span class="tag locked" style="margin-left:.4rem">Locked</span></div><div class="gloss-def">Each character is rigid in <em>function</em> but deep in <em>how</em>. Nobody steps outside their role to cover a gap — they solve it through their own verb, or through synergy. Offense flows <em>from</em> role-execution: Boreas damages by guarding, Zephyrus pressures by enabling.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Self-Balancing Systems</div><div class="gloss-def">Economies that regulate themselves — the guard mana flywheel, multiplicative damage reduction — rather than relying on bolted-on caps. Depth lives in intra-role tradeoffs and in the seams between characters.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Earned Improvisation</div><div class="gloss-def">A full Memory gauge can be spent on Memorize — a timed, skill-checked window that grants an extra input and can waive its cost, turning mastery into power the normal turn can't reach.</div></div>
+    </div>
+  </section>
+
+  <!-- 2 COMBAT LOOP -->
+  <section class="section" id="loop">
+    <div class="section-mark"><span class="num">§ 2</span><h2>The Combat Loop</h2></div>
+    <p class="lead">Combat is individual-initiative: no team-wide rounds. Each combatant takes its own turn, ordered by Speed, and acts alone before the next steps forward.</p>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Turn order</div><div class="gloss-def">Combatants are sequenced by current <strong>Speed</strong> — higher acts earlier. Speed is live, so buffs, debuffs, and effects like paralysis reshuffle the order as they apply.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Three inputs</div><div class="gloss-def">On a character's turn, the player chooses three inputs in sequence; what each represents is defined per class. With a full Memory gauge, the player may first activate Memorize for a fourth.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Resolution</div><div class="gloss-def">The inputs combine into one <strong>named ability</strong> and one piece of <strong>structured text</strong>; their individual Mana costs sum into the ability's total.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Effects</div><div class="gloss-def">Damage, healing, buffs, status, and meter interactions resolve, then the turn passes to the next combatant.</div></div>
+    </div>
+    <p>A class is essentially a grammar: rules for how three chosen fragments assemble into both a mechanical effect and a piece of language. Two levers recur — whether <strong>Input 2 depends on Input 1</strong> (narrowing the second menu), and what <strong>text form</strong> the three compose. Whatever the form, every class composes exactly three lines, one per input. The per-character breakdowns live in <a href="#party">The Party</a>.</p>
+    <p>The combat state machine: <span class="chip">Idle</span> <span class="chip">PlayerInput</span> <span class="chip">ResolvingAction</span> <span class="chip">EnemyTurn</span> <span class="chip">VictoryCheck</span> <span class="chip">Ended</span></p>
+  </section>
+
+  <!-- 3 RESOURCES -->
+  <section class="section" id="resources">
+    <div class="section-mark"><span class="num">§ 3</span><h2>Resources</h2></div>
+    <p class="lead">Three resources govern combat: Health, Mana, and the Status Meter. Health is familiar; the other two carry most of the tension.</p>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Health (HP)</div><div class="gloss-def">Standard health; at zero a combatant is downed. A downed ally can be returned through revival, including a pre-emptive delayed revive that triggers on death.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Mana</div><div class="gloss-def">Every input carries a Mana cost, and the three inputs of an ability sum into its total — so the bar is the balancing surface, and the most powerful combinations demand a recovery window before they can be cast again. <em>(Whether Mana is a universal segment bar or a per-character pool is unresolved — see Open Questions.)</em></div></div>
+      <div class="gloss-row"><div class="gloss-term">Status Meter</div><div class="gloss-def">A <strong>segmented</strong> meter (up to five). Status effects can only land on a target whose meter has been <strong>fully depleted</strong> — they must be earned by breaking through first. It regenerates (instantly or incrementally), and on enemies can be locked or unlocked by destroying parts, opening windows where status suddenly becomes possible.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Memory <span class="tag locked" style="margin-left:.4rem">per character</span></div><div class="gloss-def">Each player character also builds a personal reward gauge — Memory — detailed in <a href="#memory">§7</a>.</div></div>
+    </div>
+  </section>
+
+  <!-- 4 STATS & TIERS -->
+  <section class="section" id="stats">
+    <div class="section-mark"><span class="num">§ 4</span><h2>Stats &amp; Tiers</h2></div>
+    <p class="lead">Combatants share a stat line, all of it buffable and debuffable, and the game's heals, buffs, debuffs, and status effects each come in three escalating tiers.</p>
+    <p>Eleven stats <span class="tag locked">Locked</span>, stored as a base sheet plus a recomputed "current" sheet after modifiers:</p>
+    <div class="tbl-wrap">
+      <table class="codex">
+        <thead><tr><th class="k">Stat</th><th>Meaning</th><th class="n">Base</th></tr></thead>
+        <tbody>
+          <tr><td class="k">MaxHP</td><td>Health pool</td><td class="n">—</td></tr>
+          <tr><td class="k">MaxMana</td><td>Mana pool</td><td class="n">—</td></tr>
+          <tr><td class="k">PhysAttack</td><td>Physical damage base (Eurus's primary)</td><td class="n">—</td></tr>
+          <tr><td class="k">MagAttack</td><td>Magical damage base (Notus damage; Zephyrus healing power)</td><td class="n">—</td></tr>
+          <tr><td class="k">PhysDefense / MagDefense</td><td>Physical / magical mitigation (divisive, §5)</td><td class="n">—</td></tr>
+          <tr><td class="k">Speed</td><td>Turn order (live)</td><td class="n">—</td></tr>
+          <tr><td class="k">Accuracy / Evasion</td><td>Drive the hit-vs-miss roll</td><td class="n">100 / 0</td></tr>
+          <tr><td class="k">CritRate</td><td>Crit chance base</td><td class="n">~5</td></tr>
+          <tr><td class="k">DamageReduction</td><td>Flat % mitigation, multiplicative (§5)</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Resolution rule <span class="tag locked">Locked</span>: for the ten "normal" stats, <code>Current = (Base + ΣFlat) × (1 + ΣPercent)</code>, floored at 0. DamageReduction is special-cased and combined multiplicatively (§5). Buffs and debuffs are temporary modifiers that count down each turn; they can be <strong>flat</strong> (+10 Attack) or <strong>proportional</strong> (halve current Speed), stacking onto the live stat.</p>
+
+    <h4>Per-character base stats <span class="tag design">Design</span></h4>
+    <p>Each character and enemy type gets a <strong>unique</strong> base sheet via child-Blueprint override; a neutral template lives on the base class. Starting spread, <em>not final balance</em>:</p>
+    <div class="tbl-wrap">
+      <table class="codex">
+        <thead><tr><th class="k">Stat</th><th class="n boreas">Boreas</th><th class="n notus">Notus</th><th class="n eurus">Eurus</th><th class="n zephyrus">Zephyrus</th></tr></thead>
+        <tbody>
+          <tr><td class="k">MaxHP</td><td class="n">320</td><td class="n">170</td><td class="n">200</td><td class="n">210</td></tr>
+          <tr><td class="k">MaxMana</td><td class="n">60</td><td class="n">140</td><td class="n">70</td><td class="n">130</td></tr>
+          <tr><td class="k">PhysAttack</td><td class="n">45</td><td class="n">30</td><td class="n">75</td><td class="n">35</td></tr>
+          <tr><td class="k">MagAttack</td><td class="n">35</td><td class="n">80</td><td class="n">30</td><td class="n">60</td></tr>
+          <tr><td class="k">PhysDefense</td><td class="n">120</td><td class="n">55</td><td class="n">70</td><td class="n">70</td></tr>
+          <tr><td class="k">MagDefense</td><td class="n">105</td><td class="n">70</td><td class="n">60</td><td class="n">85</td></tr>
+          <tr><td class="k">Speed</td><td class="n">70</td><td class="n">95</td><td class="n">120</td><td class="n">90</td></tr>
+          <tr><td class="k">CritRate</td><td class="n">5</td><td class="n">5</td><td class="n">8</td><td class="n">5</td></tr>
+          <tr><td class="k">DamageReduction</td><td class="n">0.25</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>(Accuracy 100 / Evasion 0 shared, except Eurus Evasion 5.) Boreas's <code>0.25</code> DR is his durability lever; his defenses are high-but-not-maxed on purpose (the durability budget, §5).</p>
+
+    <h4>Tiers</h4>
+    <p>Heals, stat buffs, stat debuffs, and status effects each exist in <strong>three escalating tiers</strong>, unlocked at set levels. What a tier scales depends on the effect — for some it raises magnitude, for others it extends duration. Tiers also govern <strong>cleansing</strong>: a cleanse removes a number of tiers equal to its own, so a tier-3 status needs a tier-3 cleanse to clear in a single turn — a lower cleanse only knocks it down.</p>
+  </section>
+
+  <!-- 5 DAMAGE -->
+  <section class="section" id="damage">
+    <div class="section-mark"><span class="num">§ 5</span><h2>Damage &amp; Mitigation</h2></div>
+    <h4>The formula <span class="tag locked">Locked</span></h4>
+    <div class="formula">
+EffAtk  <span class="c">=</span> (magical) ? MagAttack : PhysAttack<br>
+RawDef  <span class="c">=</span> (magical) ? MagDefense : PhysDefense<br>
+EffDef  <span class="c">=</span> RawDef <span class="op">×</span> (1 − Pen)              <span class="c">// crit forces Pen = 1</span><br>
+Core    <span class="c">=</span> EffAtk <span class="op">×</span> (100 / (100 + EffDef)) <span class="c">// C = 100</span><br>
+<span class="op">×</span> Power <span class="c">=</span> <span class="op">×</span> (AbilityPower / 100)          <span class="c">// per-attack potency</span><br>
+<span class="op">×</span> Type  <span class="c">=</span> <span class="op">×</span> weak 1.5 / neutral 1.0 / resist 0.5 / immune 0<br>
+<span class="op">×</span> Crit  <span class="c">=</span> <span class="op">×</span> 1.25 if crit<br>
+<span class="op">×</span> Break <span class="c">=</span> <span class="op">×</span> 1.25 if meter broken      <span class="c">// deferred</span><br>
+<span class="op">×</span> DR    <span class="c">=</span> <span class="op">×</span> (1 − DamageReduction)      <span class="c">// never bypassed</span><br>
+<span class="op">×</span> Var   <span class="c">=</span> <span class="op">×</span> random(0.95, 1.05)        <span class="c">// ±5%, damage only</span><br>
+<span class="c">=</span> round <span class="op">→</span> Max(result, 1)
+    </div>
+    <p><strong>Why divisive defense:</strong> <code>attack × (100 / (100 + defense))</code> gives smooth diminishing returns — defense never hits zero damage and never cliffs, so it can't be exploited from either end (the failure mode of subtractive <code>atk − def</code>). The constant 100 reads as "defense 100 halves incoming damage."</p>
+    <p><strong>Per-attack values (not stats):</strong> <em>AbilityPower</em> — potency computed from the three inputs (100 = use Attack as-is); this is where situational variety comes from. <em>Pen</em> — defense penetration 0–1, default 0, authored per attack; crit forces it to 1.</p>
+    <div class="note win">
+      <h4>DamageReduction stacks multiplicatively <span class="tag locked">Locked</span></h4>
+      <p>All DR sources multiply the surviving fraction: <code>survival = (1 − DR₁)(1 − DR₂)…</code>, then <code>damage × survival</code>. Base 25% then guard 75% → <code>(1−0.25)(1−0.75) = 0.1875</code> survives = <strong>81.25% reduction</strong>. A product of factors below 1 can never reach 100%, so the "stack to immunity" exploit is gone and no DR cap is needed. DR is never bypassed by Pen or crit.</p>
+    </div>
+    <p><strong>The durability budget:</strong> durability multiplies across <strong>defense × DR × HP</strong>. Because DR carries the heavy lifting, defense sits in a mid-band rather than at extremes. Budget durability across the three; never max all three on one unit. Penetration and crit-bypass provide counterplay so defense can't go degenerate.</p>
+  </section>
+
+  <!-- 6 THE PARTY -->
+  <section class="section" id="party">
+    <div class="section-mark"><span class="num">§ 6</span><h2>The Party</h2></div>
+    <p class="lead">Four friends from an isolated hamlet who set out on a journey — and, fittingly, four winds, grounded in the seasons, directions, and classical virtues that turn with them. Eurus and Notus press the offense; Boreas and Zephyrus hold the line.</p>
+
+    <!-- BOREAS -->
+    <article class="frame boreas">
+      <div class="frame-head">
+        <div class="seal"><svg width="26" height="26" viewBox="-13 -13 26 26"><g class="emblem">
+          <line x1="0" y1="-9" x2="0" y2="9"/><line x1="-8" y1="-4.5" x2="8" y2="4.5"/><line x1="-8" y1="4.5" x2="8" y2="-4.5"/>
+          <line x1="0" y1="-9" x2="-3" y2="-6"/><line x1="0" y1="-9" x2="3" y2="-6"/><line x1="0" y1="9" x2="-3" y2="6"/><line x1="0" y1="9" x2="3" y2="6"/>
+        </g></svg></div>
+        <div class="frame-title"><h3>Boreas — the Guardian</h3><div class="frame-meta">Tank · Winter / North · he/him · three-line oath</div></div>
+        <span class="frame-tag">Prudence</span>
+      </div>
+      <p class="bio">The older brother to Notus, Boreas is the "lead" of the group and has a keen sense of direction. He usually only speaks when he needs to — or when he's suddenly cracking a witty joke — though he's more talkative when alone in the company of his younger brother. He can be outwardly stubborn, but internally he's prone to self-doubt. He's a skilled orator who knows how to "punch above his weight" in conversation, even if he doesn't always feel comfortable doing so.</p>
+      <p class="bio">His navigational skills make Boreas the de-facto leader, which complements his grounding in the northern direction and the virtue of prudence — knowing how to judge the right course in difficult moments. But he is not a natural-born leader, and he struggles with the weight so suddenly placed on his shoulders, knowing his decisions carry real consequences for his friends. Feeling the world expects too much of him too soon, that burden affects his judgement, sometimes leading the team into dangers a stronger, more experienced leader would have avoided. As he learns more of the world, he begins to decide not only from what he knows, but from what he doesn't — and can't — know alone, growing willing to ask questions and seek help, and understanding that leadership asks for vulnerability rather than facing the world alone.</p>
+      <div class="quirk"><b>Quirk</b> — Boreas carries his funny-looking hat with him wherever he goes, even if he doesn't often wear it.</div>
+      <div class="clabel">Based on</div>
+      <div class="founds"><span class="chip"><b>Season</b>Winter</span><span class="chip"><b>Direction</b>North</span><span class="chip"><b>Virtue</b>Prudence</span><span class="chip"><b>Wind Deity</b>Boreas</span></div>
+      <div class="clabel">Three inputs · the oath</div>
+      <div class="io"><span class="io-l">Input 1</span><div class="io-d"><strong>Shield Type</strong> — Guard intercepts damage for allies and resolves on his next turn whether or not anyone was struck; Aura is a typed barrier that lasts until that damage type lands (one at a time; an aura'd ally can still be guarded).</div></div>
+      <div class="io"><span class="io-l">Input 2</span><div class="io-d"><strong>Modifier</strong> — what the shield does on trigger: reflect, absorb-as-healing, apply a status, convert damage to meter recovery, lock an ally's meter, trade meter for mitigation, recover Mana, chip an enemy's meter…</div></div>
+      <div class="io"><span class="io-l">Input 3</span><div class="io-d"><strong>Coverage</strong> — Focus / Scatter / Wall (one ally, two, or all), trading breadth for per-ally strength.</div></div>
+      <div class="identity"><strong>Role — Tank.</strong> Turns enemy aggression into team advantage; modifiers convert defense into Mana, meter pressure, or healing. The party's primary <em>reactive</em> status dealer — shield modifiers land effects when a guard or aura triggers on a broken meter.</div>
+      <div class="note" style="margin-top:1.2rem">
+        <h4>Guard — the full economy <span class="tag design">Design</span></h4>
+        <p><strong>Free baseline ("brace"):</strong> modest <em>self</em> DR every turn, no mana, no modifier — he's never helpless or forced to skip; mana only ever buys coverage and modifier, never basic survival.</p>
+        <p><strong>Coverage tiers</strong> (unlocked via story / level): he always guards himself; T1 adds 1 ally, T2 adds 2, T3 all 3. Two levers differentiate them — per-ally mitigation decreases with tier, and cost increases. A higher tier's "recovery period" is just the natural wait while mana rebuilds (not a cooldown), made dynamic by the flywheel.</p>
+        <p><strong>The mana flywheel:</strong> a small flat recovery for guarding (uniform across tiers) plus a larger refund keyed to damage actually mitigated — so his economy tracks incoming pressure, rich exactly when walls are needed. <strong>DR self-share</strong> <span class="tag open" style="margin:0 .3rem">Open</span>: allies may get the full grant while Boreas keeps only <code>k×</code> for himself, making his guard stronger on others than on himself.</p>
+        <p><strong>Aura</strong> is a separate absorb-pool (ShieldHP) that soaks damage before HP; its effects ride modifiers tagged <code>Shield.*</code>.</p>
+      </div>
+      <p class="mem"><b>Memorize</b> a second Modifier — two Input 2s on one oath.</p>
+    </article>
+
+    <!-- NOTUS -->
+    <article class="frame notus">
+      <div class="frame-head">
+        <div class="seal"><svg width="26" height="26" viewBox="-13 -13 26 26"><g class="emblem">
+          <circle cx="0" cy="0" r="4.5"/>
+          <line x1="0" y1="-10" x2="0" y2="-7"/><line x1="0" y1="10" x2="0" y2="7"/><line x1="-10" y1="0" x2="-7" y2="0"/><line x1="10" y1="0" x2="7" y2="0"/>
+          <line x1="-7" y1="-7" x2="-5" y2="-5"/><line x1="7" y1="7" x2="5" y2="5"/><line x1="-7" y1="7" x2="-5" y2="5"/><line x1="7" y1="-7" x2="5" y2="-5"/>
+        </g></svg></div>
+        <div class="frame-title"><h3>Notus — the Elementalist</h3><div class="frame-meta">Magic DPS · Summer / South · he/him · three lines of prose</div></div>
+        <span class="frame-tag">Justice</span>
+      </div>
+      <p class="bio">The younger brother to Boreas, Notus meets the world through a more child-like lens, without the skepticism that comes with hard experience. It gives him a gift for diplomacy — an ability to see eye-to-eye, and to help others do the same, in most situations. He loves to eat, and often wanders off to taste random things regardless of whether they're edible. "Where did Notus wander off to now?" and "Please take that out of your mouth, Notus" are phrases he's grown accustomed to half-hearing, too lost in curiosity to fully register the words.</p>
+      <p class="bio">Notus's view of the world is innocent, if a little naive. As the four learn what lies beyond their small, isolated hamlet, he struggles to accept the cruelty and unfairness of life outside that idyllic isolation — especially the deep imperfections in the hearts of people — much as a young adult comes to learn the world is not as kind as it once seemed. This fits his grounding in the virtue of justice and the southern direction: his world is turned upside down, and as he grows into it, his sense of right and wrong matures, learning to see nuance while still resolving what remains black and white on the scale of human morality.</p>
+      <div class="quirk"><b>Quirk</b> — Notus carries a jug of water wherever he goes, and it's always full. When he drinks from it, it covers his entire face.</div>
+      <div class="clabel">Based on</div>
+      <div class="founds"><span class="chip"><b>Season</b>Summer</span><span class="chip"><b>Direction</b>South</span><span class="chip"><b>Virtue</b>Justice</span><span class="chip"><b>Wind Deity</b>Notus</span></div>
+      <div class="clabel">Three inputs · prose (independent)</div>
+      <div class="io"><span class="io-l">Input 1</span><div class="io-d"><strong>Element</strong> — from the shared elemental pool.</div></div>
+      <div class="io"><span class="io-l">Input 2</span><div class="io-d"><strong>Element</strong> — matching Input 1 grants a damage bonus and folds both status chances into one stronger roll; a different element rolls each separately.</div></div>
+      <div class="io"><span class="io-l">Input 3</span><div class="io-d"><strong>Behavioral Modifier</strong> — multi-hit, AoE, damage-over-time, conversion to physical, or a delayed strike.</div></div>
+      <div class="identity"><strong>Role — Magic DPS.</strong> Built to hit hard with fewer meter interactions than Eurus. ~10% chance to inflict an element-appropriate status, but only on a broken meter; two different elements roll two small chances, doubling one folds into a single larger chance.</div>
+      <p class="mem"><b>Memorize</b> a third Element — three-same = damage boost + flat 30% status chance; three-different = three separate 10% procs.</p>
+    </article>
+
+    <!-- EURUS -->
+    <article class="frame eurus">
+      <div class="frame-head">
+        <div class="seal"><svg width="26" height="26" viewBox="-13 -13 26 26"><g class="emblem">
+          <path d="M-8,8 Q-1,-11 9,-8 Q6,9 -8,8 Z"/><line x1="-8" y1="8" x2="5" y2="-4"/>
+        </g></svg></div>
+        <div class="frame-title"><h3>Eurus — the Martial Artist</h3><div class="frame-meta">Physical DPS · Autumn / East · she/her · 5-7-5 haiku</div></div>
+        <span class="frame-tag">Temperance</span>
+      </div>
+      <p class="bio">Eurus speaks sparingly and advocates for the group. She prefers to view matters from a shift in perspective — and, taken literally, she'll often find high ground to scout the team's next destination. She is very direct with her words, sometimes cutting, but chooses them with care. She's prone to feeling left out by how rarely she talks, yet she always has her friends' backs no matter how poorly she feels.</p>
+      <p class="bio">Eurus naturally sees the world a little differently than most — not only perceiving the nuance between black and white, but knowing how to put that insight to use day to day and in how she speaks with others. Among her friends she's the level-headed one, helping center the four when they're in difficult straits, emotionally wrecked, panicked, or about to make a poor decision. This fits her grounding in the virtue of temperance: balancing passion with moderation. As the emotional support, she can feel overlooked, taken advantage of, and unseen, and their difficult journey — which pushes her into that role ever more — sharpens the struggle, nudging her past her shyness and her belief that she must always sacrifice her own needs for others', teaching her to balance selflessness with self-love and truly realize temperance.</p>
+      <div class="quirk"><b>Quirk</b> — Eurus will randomly be found partially covered in autumn leaves, as if she'd rolled around in a leaf pile.</div>
+      <div class="clabel">Based on</div>
+      <div class="founds"><span class="chip"><b>Season</b>Autumn</span><span class="chip"><b>Direction</b>East</span><span class="chip"><b>Virtue</b>Temperance</span><span class="chip"><b>Wind Deity</b>Eurus</span></div>
+      <div class="clabel">Three inputs · haiku (Input 2 depends on Input 1)</div>
+      <div class="io"><span class="io-l">Input 1</span><div class="io-d"><strong>Attack Type</strong> — the core strike the rest builds on.</div></div>
+      <div class="io"><span class="io-l">Input 2</span><div class="io-d"><strong>Variant</strong> — a refinement filtered by Input 1, and where a status can be layered onto the strike.</div></div>
+      <div class="io"><span class="io-l">Input 3</span><div class="io-d"><strong>Stance</strong> — persists across turns; stronger the longer held; multiple overlap and carry over up to a cap.</div></div>
+      <div class="identity"><strong>Role — Physical DPS.</strong> Many attacks deplete an enemy's status meter in varied ways — a clean single hit, a less-accurate multi-hit that chips more, or a heavy single strike that depletes more but needs a condition. The party's primary <em>active</em> status dealer once the meter is broken.</div>
+      <p class="mem"><b>Memorize</b> a second Variant — two effects layered onto one strike.</p>
+    </article>
+
+    <!-- ZEPHYRUS -->
+    <article class="frame zephyrus">
+      <div class="frame-head">
+        <div class="seal"><svg width="26" height="26" viewBox="-13 -13 26 26"><g class="emblem">
+          <circle cx="0" cy="-6" r="3"/><circle cx="6" cy="-2" r="3"/><circle cx="3.5" cy="5.5" r="3"/><circle cx="-3.5" cy="5.5" r="3"/><circle cx="-6" cy="-2" r="3"/><circle cx="0" cy="0" r="1.4"/>
+        </g></svg></div>
+        <div class="frame-title"><h3>Zephyrus — the Sage</h3><div class="frame-meta">Healer · Spring / West · she/her · three-line song</div></div>
+        <span class="frame-tag">Fortitude</span>
+      </div>
+      <p class="bio">Zephyrus is quirky and light-hearted, with an intuitive sense for brightening a dull mood. She has nicknames for things that don't always make sense but sound fun to her. She identifies strongly with her ability to cheer up her friends in their lows, and takes any failure to do so personally — naive in this way, believing in the infallibility of a can-do attitude and the inevitability of fairy-tale endings.</p>
+      <p class="bio">Over their journey, Zephyrus learns that not every situation can be solved with a smile or a positive distraction. She meets challenges no amount of effort can fix, and endings that aren't happy. For a while she withdraws, increasingly exposed to a world full of both beauty and indifference — on small and vast scales — discovering a reality that one moment treats kindness as weakness and scoffs at "happily ever after," and the next reveals the fruits of compassion and the promise of hope. In time she learns that simply being present, willing to lend an ear, is enough — fulfilling her grounding in the virtue of fortitude: enduring hardship without hardening her heart.</p>
+      <div class="quirk"><b>Quirk</b> — She always holds a bundle of flowers in her left hand, and those flowers change without notice.</div>
+      <div class="clabel">Based on</div>
+      <div class="founds"><span class="chip"><b>Season</b>Spring</span><span class="chip"><b>Direction</b>West</span><span class="chip"><b>Virtue</b>Fortitude</span><span class="chip"><b>Wind Deity</b>Zephyrus</span></div>
+      <div class="clabel">Three inputs · the song</div>
+      <div class="io"><span class="io-l">Input 1</span><div class="io-d"><strong>Blessing</strong> — heal, revive, buff a stat, cleanse a status, cleanse a debuff, restore a status meter, or restore Mana.</div></div>
+      <div class="io"><span class="io-l">Input 2</span><div class="io-d"><strong>Tempo</strong> — Instant; Crescendo climbs a tier per turn to the highest unlocked then ends; Descendo starts highest and steps down; Delayed defers any blessing (a delayed revive doubles as a pre-emptive raise on death). Tiers scale every blessing.</div></div>
+      <div class="io"><span class="io-l">Input 3</span><div class="io-d"><strong>Targets</strong> — one, two, three, or all allies.</div></div>
+      <div class="identity"><strong>Role — Healer.</strong> Restores meters and Mana and is the party's source of revival (likely exclusive to her, not yet locked). Healing is tiered; Tempo gives her a temporal dimension no other class has — front-load a burst, or seed a blessing that grows turn over turn.</div>
+      <p class="mem"><b>Memorize</b> a second Tempo — paired-tempo resolution rules in §7.</p>
+    </article>
+  </section>
+
+  <!-- 7 MEMORY -->
+  <section class="section" id="memory">
+    <div class="section-mark"><span class="num">§ 7</span><h2>Memory &amp; Memorize</h2></div>
+    <p class="lead">Every player character builds a personal gauge — Memory — that rewards varied, skillful play. Full, it can be spent on Memorize: a timed, skill-checked window granting one extra input, which can even waive its cost. <span class="tag locked">Locked</span></p>
+    <h4>The Memory gauge</h4>
+    <p>Memory only ever holds or climbs — repetition slows progress but never drains it — and resets each battle. Three sources feed it: a <strong>novelty</strong> spine (fresh compositions fill it; repeating a recent ability stalls the gain but never lowers it), a <strong>mastery</strong> layer (breaking meters, landing statuses, striking weaknesses, destroying parts, intercepts, well-timed cleanses/revives), and per-character <strong>virtue tilts</strong> — Boreas: correct damage-type intercepts · Notus: weakness hits · Eurus: rotating stances while carrying them (tapering on the same stance) · Zephyrus: allies at/above full HP each turn.</p>
+    <h4>Memorize</h4>
+    <p>Triggered only with a full gauge and only <strong>before Input 1</strong>. The character composes as usual but must enter a short <strong>button combo</strong> within a brief window (~5–10s <span class="tag open">Open</span>) to lock in the extra input; fail and the gauge is spent for nothing. Out of battle, up to <strong>3 Memorized Modifiers</strong> can be equipped; during Memorize every extra input shows its combo <em>except</em> these, whose combos are hidden — recall one and <strong>all of that input's costs are waived</strong> (Mana, HP, meter, or condition). That waiver is what lets Memorize reach combinations beyond the Mana budget — but it never bypasses the meter gate.</p>
+    <div class="note">
+      <h4>Tempo rules — never re-break <span class="tag locked">Locked</span></h4>
+      <p>Crescendo + Crescendo → tier <strong>1, 2, 3, 3, 2, 1</strong>. Descendo + Descendo → 3, 2, 1, 1, 2, 3. Crescendo + Descendo → three turns of tier 3. Instant + curve → an instant heal plus the curve (overheal allowed). <strong>Delayed</strong> applies to <em>all</em> of Zephyrus's blessings; overheal applies to the Delayed pairing note.</p>
+    </div>
+  </section>
+
+  <!-- 8 STATUS -->
+  <section class="section" id="status">
+    <div class="section-mark"><span class="num">§ 8</span><h2>Status Effects</h2></div>
+    <p class="lead">Status effects sit behind the meter as a reward for breaking it. The framework is settled; the specific roster is still in design.</p>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Earned, not free</div><div class="gloss-def">A status can only land once the target's meter is <strong>fully depleted</strong> — Eurus breaks it actively, Boreas reactively.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Three tiers</div><div class="gloss-def">Every status comes in three tiers; a higher tier extends duration or raises magnitude, and a cleanse must match the tier to clear it in one turn.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Two homes</div><div class="gloss-def">Effects that change a <strong>stat</strong> run through the stat-modifier system; effects that change what a combatant <strong>can do</strong> run through the status system. A few hybrids touch both.</div></div>
+    </div>
+    <p><span class="tag design">Design</span> The specific roster and exact per-tier scaling are intentionally left open.</p>
+  </section>
+
+  <!-- 9 ENEMIES -->
+  <section class="section" id="enemies">
+    <div class="section-mark"><span class="num">§ 9</span><h2>Enemies &amp; Parts</h2></div>
+    <p class="lead">Enemies are built on the same combatant foundation as the party — health, stats, a meter, status effects — extended with destructible parts that reshape the fight as it unfolds.</p>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Shared foundation</div><div class="gloss-def">Enemies carry the same core systems as players, so the same damage, status, and meter rules apply to both sides. Each enemy type gets its own base sheet (child-Blueprint override, §4).</div></div>
+      <div class="gloss-row"><div class="gloss-term">Targetable parts</div><div class="gloss-def">An enemy can have parts with their own HP. Destroying a part can modify its attacks, expose weak points, unlock its meter, or trigger chain reactions. Some parts regenerate.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Meter windows</div><div class="gloss-def">Enemy meters regenerate (instantly or incrementally) and can be locked/unlocked through part destruction — opening and closing the windows where status can land.</div></div>
+    </div>
+  </section>
+
+  <!-- 10 ENCOUNTERS -->
+  <section class="section" id="encounters">
+    <div class="section-mark"><span class="num">§ 10</span><h2>Encounter Design</h2><span class="tag locked">Locked direction</span></div>
+    <p>Because roles are pure, every role must be load-bearing in nearly every fight, or a character idles. Encounters are designed as <strong>function tests that force synergy</strong>: some enemies <strong>spotlight</strong> one character (e.g. heavy damage stresses Boreas), but a spotlight fight must give the others an active <strong>"feed the star" loop</strong> — Zephyrus topping his mana/meter, Eurus breaking so his reactive status bites harder, Notus setting a weakness his guard-reflect exploits. Avoid the failure mode where one character is the answer and the rest are passengers. The <strong>phys/mag DPS split</strong> is a free knob: asymmetric armor or weakness pushes leaning Eurus vs Notus, and a profile that shifts mid-fight forces live adaptation.</p>
+  </section>
+
+  <!-- 11 INSCRIPTIONS -->
+  <section class="section" id="inscriptions">
+    <div class="section-mark"><span class="num">§ 11</span><h2>Inscriptions — Equipment</h2><span class="tag design">Design</span></div>
+    <p class="lead">Equipment-grade growth with no armor slots — each hero advances by composing their own literary form.</p>
+    <p>The same pull as gear — acquire, invest, optimize, express a build — without a single helmet. Each hero keeps a set of <strong>poems</strong> in their own form and fills them with <strong>Glyphs</strong>: small permanent effects earned in the world. The form is the constraint, so the four solve four composition puzzles, and a Glyph only ever <em>sharpens</em> the role it belongs to — never widens it. Mechanically a Glyph is a permanent <code>F_StatModifier</code>; equipping it feeds the same recompute every passive uses, so the combat math is untouched.</p>
+    <div class="tbl-wrap">
+      <table class="codex">
+        <thead><tr><th>Hero</th><th>Form</th><th>Puzzle</th><th>Composition rule</th></tr></thead>
+        <tbody>
+          <tr><td class="k" style="color:var(--winter)">Boreas</td><td>Oath</td><td><strong>Coherence</strong></td><td>Three <strong>vows</strong>, one per line; heavier vows <strong>bind</strong>. Three in one domain complete a <strong>capstone</strong> that reaches his guarded allies.</td></tr>
+          <tr><td class="k" style="color:var(--summer)">Notus</td><td>Prose</td><td><strong>Breadth</strong></td><td>A freeform <strong>passage</strong> with one budget of marks; each <strong>gloss</strong> is modest — strength in numbers.</td></tr>
+          <tr><td class="k" style="color:var(--autumn)">Eurus</td><td>Haiku</td><td><strong>Knapsack</strong></td><td>A hard <strong>5–7–5 syllable budget</strong>; strong words cost more. The last slot of line three is her <strong>cutting word</strong> (kireji).</td></tr>
+          <tr><td class="k" style="color:var(--spring)">Zephyrus</td><td>Song</td><td><strong>Continuity</strong></td><td>Verses plus one <strong>refrain</strong> that <strong>grows while equipped</strong> and resets when swapped.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="compose-label">Composing each form — a glance at the four screens</p>
+    <div class="compose-wrap">
+
+      <div class="cmp boreas">
+        <div class="cmp-head">
+          <div class="seal"><svg width="22" height="22" viewBox="-13 -13 26 26"><g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--accent)"><line x1="0" y1="-9" x2="0" y2="9"/><line x1="-8" y1="-4.5" x2="8" y2="4.5"/><line x1="-8" y1="4.5" x2="8" y2="-4.5"/><line x1="0" y1="-9" x2="-3" y2="-6"/><line x1="0" y1="-9" x2="3" y2="-6"/><line x1="0" y1="9" x2="-3" y2="6"/><line x1="0" y1="9" x2="3" y2="6"/></g></svg></div>
+          <div class="cmp-title"><h3>Boreas</h3><span class="cmp-meta">Winter · North · Oath</span></div>
+          <span class="cmp-form">Coherence</span>
+        </div>
+        <div class="cmp-row"><span class="cmp-rl">vow i</span><span class="cmp-tag">Wall</span><span class="cmp-vow">“I hold the line”</span><span class="cmp-note">+12% phys def</span></div>
+        <div class="cmp-row"><span class="cmp-rl">vow ii</span><span class="cmp-tag">Wall</span><span class="cmp-tag bind">heavy · binds</span><span class="cmp-vow">“None shall pass me”</span><span class="cmp-note">+8% DR · −5 spd</span></div>
+        <div class="cmp-row"><span class="cmp-rl">vow iii</span><span class="cmp-tag">Wall</span><span class="cmp-vow">“Winter does not break”</span><span class="cmp-note">+15% max HP</span></div>
+        <div class="cmp-cap"><span class="dot">◆</span> Oath of the Wall complete — guarded allies gain +5% damage reduction</div>
+        <div class="cmp-fold"><div class="lbl">Folds into current stats</div><div class="row"><span class="cmp-stat">+15% max HP</span><span class="cmp-stat">+12% phys def</span><span class="cmp-stat">+8% DR</span><span class="cmp-stat neg">−5 spd</span><span class="cmp-stat">allies +5% DR</span></div></div>
+      </div>
+
+      <div class="cmp notus">
+        <div class="cmp-head">
+          <div class="seal"><svg width="22" height="22" viewBox="-13 -13 26 26"><g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--accent)"><circle cx="0" cy="0" r="4.5"/><line x1="0" y1="-10" x2="0" y2="-7"/><line x1="0" y1="10" x2="0" y2="7"/><line x1="-10" y1="0" x2="-7" y2="0"/><line x1="10" y1="0" x2="7" y2="0"/><line x1="-7" y1="-7" x2="-5" y2="-5"/><line x1="7" y1="7" x2="5" y2="5"/><line x1="-7" y1="7" x2="-5" y2="5"/><line x1="7" y1="-7" x2="5" y2="-5"/></g></svg></div>
+          <div class="cmp-title"><h3>Notus</h3><span class="cmp-meta">Summer · South · Prose</span></div>
+          <span class="cmp-form">Breadth</span>
+        </div>
+        <div class="cmp-row"><span class="cmp-rl">passage</span><div class="cmp-meter"><span style="width:83%"></span></div><span class="cmp-note">10 / 12 marks · free order, no meter</span></div>
+        <div class="cmp-passage">
+          <span class="cmp-word"><span class="syl">2</span><span class="w">Kindled</span><span class="s">+4% mag atk</span></span>
+          <span class="cmp-word"><span class="syl">2</span><span class="w">Tideturn</span><span class="s">+3% mag atk</span></span>
+          <span class="cmp-word"><span class="syl">2</span><span class="w">Cinderfall</span><span class="s">+3% mag atk</span></span>
+          <span class="cmp-word"><span class="syl">2</span><span class="w">Emberwise</span><span class="s">+3 crit</span></span>
+          <span class="cmp-word"><span class="syl">1</span><span class="w">Galewrought</span><span class="s">+4 acc</span></span>
+          <span class="cmp-word"><span class="syl">1</span><span class="w">Sunlit</span><span class="s">+5 mana</span></span>
+          <span class="cmp-empty">2 free</span>
+        </div>
+        <div class="cmp-fold"><div class="lbl">Folds into current stats</div><div class="row"><span class="cmp-stat">+10% mag atk</span><span class="cmp-stat">+3 crit</span><span class="cmp-stat">+4 acc</span><span class="cmp-stat">+5 mana</span></div></div>
+      </div>
+
+      <div class="cmp eurus">
+        <div class="cmp-head">
+          <div class="seal"><svg width="22" height="22" viewBox="-13 -13 26 26"><g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--accent)"><path d="M-8,8 Q-1,-11 9,-8 Q6,9 -8,8 Z"/><line x1="-8" y1="8" x2="5" y2="-4"/></g></svg></div>
+          <div class="cmp-title"><h3>Eurus</h3><span class="cmp-meta">Autumn · East · Haiku</span></div>
+          <span class="cmp-form">Knapsack · 5–7–5</span>
+        </div>
+        <div class="cmp-row"><span class="cmp-rl">line · 5</span><span class="cmp-word"><span class="syl">2</span><span class="w">Crimson</span><span class="s">+6% phys atk</span></span><span class="cmp-word"><span class="syl">2</span><span class="w">Maple</span><span class="s">+5 spd</span></span><span class="cmp-empty">1 free</span></div>
+        <div class="cmp-row"><span class="cmp-rl">line · 7</span><span class="cmp-word"><span class="syl">3</span><span class="w">Severing</span><span class="s">+4% crit</span></span><span class="cmp-word"><span class="syl">2</span><span class="w">Autumn</span><span class="s">+6 acc</span></span><span class="cmp-word"><span class="syl">1</span><span class="w">Gust</span><span class="s">+3 spd</span></span><span class="cmp-empty">1 free</span></div>
+        <div class="cmp-row"><span class="cmp-rl">line · 5</span><span class="cmp-word"><span class="syl">2</span><span class="w">Falling</span><span class="s">+5% phys atk</span></span><span class="cmp-word cut"><span class="syl">1</span><span class="w">Blade</span><span class="s">kireji · +4 crit</span></span><span class="cmp-empty">2 free</span></div>
+        <div class="cmp-fold"><div class="lbl">Folds into current stats</div><div class="row"><span class="cmp-stat">+11% phys atk</span><span class="cmp-stat">+8 spd</span><span class="cmp-stat">+8 crit</span><span class="cmp-stat">+6 acc</span></div></div>
+      </div>
+
+      <div class="cmp zephyrus">
+        <div class="cmp-head">
+          <div class="seal"><svg width="22" height="22" viewBox="-13 -13 26 26"><g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--accent)"><circle cx="0" cy="-6" r="3"/><circle cx="6" cy="-2" r="3"/><circle cx="3.5" cy="5.5" r="3"/><circle cx="-3.5" cy="5.5" r="3"/><circle cx="-6" cy="-2" r="3"/><circle cx="0" cy="0" r="1.4"/></g></svg></div>
+          <div class="cmp-title"><h3>Zephyrus</h3><span class="cmp-meta">Spring · West · Song</span></div>
+          <span class="cmp-form">Continuity</span>
+        </div>
+        <div class="cmp-row"><span class="cmp-rl">verse i</span><span class="cmp-word"><span class="w">Dawnsong</span><span class="s">+6% healing</span></span><span class="cmp-word"><span class="w">Brook</span><span class="s">+5 mana</span></span></div>
+        <div class="cmp-row"><span class="cmp-rl">verse ii</span><span class="cmp-word"><span class="w">Greenward</span><span class="s">+8% max HP</span></span><span class="cmp-word"><span class="w">Zephyr</span><span class="s">+4 spd</span></span></div>
+        <div class="cmp-row"><span class="cmp-rl">refrain</span><div class="cmp-meter"><span style="width:60%"></span></div><span class="cmp-note">Everbloom · +6% → +10% healing · grows while kept</span></div>
+        <div class="cmp-cap"><span class="dot">◆</span> Resets to +6% if the refrain is swapped — free, but the growth is forfeit</div>
+        <div class="cmp-fold"><div class="lbl">Folds into current stats</div><div class="row"><span class="cmp-stat">+12% healing power</span><span class="cmp-stat">+8% max HP</span><span class="cmp-stat">+5 mana</span><span class="cmp-stat">+4 spd</span><span class="cmp-stat">refrain rising</span></div></div>
+      </div>
+
+    </div>
+
+    <div class="phases">
+      <div class="phase breadth"><p class="ph-eyebrow">First pass · the seasons</p><h3>Breadth</h3><p>Entering each season unlocks a fresh page for <strong>every</strong> hero at once — four pages each by the loop's close, uniform across the party. Revisits grant no more.</p></div>
+      <div class="phase depth"><p class="ph-eyebrow">Land of Dreams onward</p><h3>Depth</h3><p>Once pages stop, focus shifts to unlocking stronger Glyphs to fill them. Quests, exploration, level, and drops feed the collection; each Glyph drops into any page under full respec.</p></div>
+    </div>
+    <div class="pathline"><span class="season">Spring → Summer → Autumn → Winter</span> (pages unlock here, once) → <span class="season">Spring</span> → <span class="beyond">Land of Dreams → Uncharted World →</span> back through the seasons → <span class="beyond">Uncharted World (finale)</span></div>
+  </section>
+
+  <!-- 12 PROGRESSION -->
+  <section class="section" id="progression">
+    <div class="section-mark"><span class="num">§ 12</span><h2>Progression</h2><span class="tag design">Design</span></div>
+    <p>Ability <strong>tiers</strong> — Boreas's guard coverage, Zephyrus's healing, and parallels for the others — unlock through <strong>story moments and level-ups</strong>, giving the party legible growth tied to the narrative. Inscription <strong>pages</strong> unlock on season entry (§11); their <strong>power</strong> is earned by play.</p>
+  </section>
+
+  <!-- 13 FORWARD -->
+  <section class="section" id="forward">
+    <div class="section-mark"><span class="num">§ 13</span><h2>Forward-Looking Systems</h2><span class="tag design">Design</span></div>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Time rewind</div><div class="gloss-def">A rival enemy restores all combatants to a prior turn via a per-turn snapshot ring buffer (HP, mana, modifiers, statuses, meter, memory). Its own 5-part rewind gauge is excluded; requires value-only modifiers.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Seasonal fields</div><div class="gloss-def">Wizard101 "global spell" style — one active at a time. Stat portions apply as modifiers tagged <code>Field.&lt;season&gt;</code>; rule portions live on a field-rules struct. ~10% in non-boss fights; bosses can force one; phase bosses swap per phase.</div></div>
+      <div class="gloss-row"><div class="gloss-term">UI bridge</div><div class="gloss-def">Combat Blueprints own the model; UMG observes via dispatchers (bind, don't poll). Controller-first.</div></div>
+    </div>
+  </section>
+
+  <!-- 14 GLOSSARY -->
+  <section class="section" id="glossary">
+    <div class="section-mark"><span class="num">§ 14</span><h2>Glossary</h2></div>
+    <div class="gloss">
+      <div class="gloss-row"><div class="gloss-term">Individual Initiative</div><div class="gloss-def">Turn structure where each combatant acts on its own turn in Speed order, not in team-wide rounds.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Status Meter</div><div class="gloss-def">A segmented meter that must be fully depleted before status effects can land on its owner.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Tier</div><div class="gloss-def">One of three escalating grades for heals, buffs, debuffs, and status effects; a cleanse clears tiers equal to its own.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Stance</div><div class="gloss-def">A Martial Artist input that persists across turns and grows stronger the longer it is held.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Guard / Aura</div><div class="gloss-def">The Guardian's two shield modes: Guard intercepts for allies and resolves next turn; Aura is a typed barrier until that type lands.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Crescendo / Descendo</div><div class="gloss-def">The Sage's tempos — climbing up through tiers, or stepping down through them, over successive turns.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Memory / Memorize</div><div class="gloss-def">A per-character gauge that fills with varied play; spent on Memorize to add one extra input via a timed combo before Input 1.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Inscription / Poem / Glyph</div><div class="gloss-def">The equipment system; a hero's form-page; and the permanent stat effect composed into it.</div></div>
+      <div class="gloss-row"><div class="gloss-term">Part</div><div class="gloss-def">A destructible sub-component of an enemy with its own HP, whose destruction alters the encounter.</div></div>
+    </div>
+  </section>
+
+  <!-- 15 OPEN -->
+  <section class="section" id="open">
+    <div class="section-mark"><span class="num">§ 15</span><h2>Open Questions &amp; To Tune</h2></div>
+    <p><em>Most resolve in testing once combat + UI are playable.</em></p>
+    <div class="marginalia">
+      <ul>
+        <li><span class="tag open lbl">Open</span> &nbsp;<strong>Mana model</strong> — universal segment bar (≈10, +1/turn) vs per-character pool (the MaxMana stat). Not yet reconciled.</li>
+        <li><span class="tag open lbl">Open</span> &nbsp;Boreas guard values: free brace DR %, per-tier DR % &amp; cost, flat-recovery, refund rate, "success" magnitude; and the DR self-share fraction <code>k</code>.</li>
+        <li><span class="tag open lbl">Open</span> &nbsp;Memorize timed-combo window (5–10s).</li>
+        <li><span class="tag deferred lbl">Deferred</span> &nbsp;Break multiplier (×1.25) — implement or drop.</li>
+        <li><span class="tag open lbl">Open</span> &nbsp;Per-stat ceilings; final per-character base-stat balance; tier-unlock and stat-growth curves.</li>
+        <li><span class="tag open lbl">Open</span> &nbsp;Status roster &amp; per-tier behavior; whether Blind is the sole accuracy-reducer; whether revival stays Zephyrus-exclusive; how mixed elements resolve under Notus's Memorize.</li>
+        <li><span class="tag todo lbl">Todo</span> &nbsp;Zephyrus / Notus / Eurus deep role systems need the depth Boreas's guard now has.</li>
+        <li><span class="tag open lbl">Open</span> &nbsp;Inscriptions: numbers are placeholders; per-line/passage budgets open (four pages max locked); "Gloss" / "Cutting word" provisional.</li>
+        <li><span class="tag todo lbl">Todo</span> &nbsp;Inscriptions implementation gated on the stat system (Parts II–IV).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 16 BUILD -->
+  <section class="section" id="build">
+    <div class="section-mark"><span class="num">§ 16</span><h2>Build State</h2></div>
+    <p><em>Continuity snapshot; the Project Bible holds full Blueprint detail.</em></p>
+    <div class="ledger">
+      <div class="ledger-row"><span class="stage">Built</span><p><code>BP_CombatManager</code> (turn queue + state machine), <code>BP_CombatantBase</code> (HP/legacy-Speed, status list, meter hookup, all core functions incl. a verified reverse-indexed status tick), <code>BPC_StatusMeter</code>, all five enums, <code>F_StatusEffect</code> + <code>F_StatModifier</code>.</p></div>
+      <div class="ledger-row"><span class="stage">In progress</span><p>Wiring the stat foundation onto <code>BP_CombatantBase</code> — <code>BaseStats</code> / <code>CurrentStats</code> (Maps E_Stat→Float) and <code>ActiveModifiers</code> (Array F_StatModifier), then per-character sheets via child Blueprints.</p></div>
+      <div class="ledger-row"><span class="stage">Next up</span><p>Part II <code>ComputeStat</code> → Part III <code>RecomputeStats</code> → Part IV modifier add/remove/tick → then <code>CalculateDamage</code> (the §5 formula).</p></div>
+      <div class="ledger-row"><span class="stage">Follow-ups</span><p><code>CheckEndCondition</code> should broadcast <code>OnVictory</code> on the win branch; Speed migrates to <code>CurrentStats[Speed]</code> once the stat system is live.</p></div>
+    </div>
+  </section>
+
+  <p class="colophon">TomaTora · Living Design Codex · Unreal Engine 5, Blueprints only · PC / Steam, controller-first · Append new design under the matching section; log unresolved values in § 15.</p>
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var icon = document.getElementById('themeIcon');
+    var label = document.getElementById('themeLabel');
+    function apply(theme) {
+      root.setAttribute('data-theme', theme);
+      var dark = theme === 'dark';
+      icon.textContent = dark ? '☀' : '☾';
+      label.textContent = dark ? 'Day' : 'Night';
+    }
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    apply(prefersDark ? 'dark' : 'light');
+    btn.addEventListener('click', function () {
+      apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+
+</body>
+</html>
